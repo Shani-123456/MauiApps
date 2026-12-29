@@ -30,18 +30,6 @@ public class SQLiteDatabaseService : IDatabaseService
     }
 
     /// <summary>
-    /// בקרת גישה בשכבת השירותים: מוודאת שלמשתמש המחובר יש את רמת ההרשאה הנדרשת לפעולה
-    /// </summary>
-    private static void EnsurePermission(UserRole requiredRole, string actionName)
-    {
-        if (!AppSession.HasPermission(requiredRole))
-        {
-            throw new UnauthorizedAccessException(
-                $"אין הרשאת גישה לפעולה '{actionName}'. נדרשת הרשאה ברמת {requiredRole}.");
-        }
-    }
-
-    /// <summary>
     /// אתחול עצל (Lazy Initialization): יצירת החיבור, יצירת הטבלאות וזריעת נתוני פתיחה
     /// </summary>
     public async Task InitializeAsync()
@@ -179,7 +167,7 @@ public class SQLiteDatabaseService : IDatabaseService
         if (exists)
             return false;
 
-        // בהרשמה רגילה ע"י אורח תמיד מקבלים תפקיד Customer בלבד (מניעת העלאת הרשאות)
+        // בהרשמה רגילה ע"י אורח תמיד מקבלים תפקיד Customer בלבד
         user.Role = "Customer";
         user.IsBlocked = false;
 
@@ -356,10 +344,11 @@ public class SQLiteDatabaseService : IDatabaseService
     public async Task<int> UpdateUserAsync(User user)
     {
         // בקרת גישה: רק משתמש מחובר יכול לעדכן את פרטיו שלו, או מנהל את כלל המשתמשים
-        EnsurePermission(UserRole.Customer, "עדכון פרטי משתמש");
+        if (!AppSession.HasPermission(UserRole.Customer))
+            return 0;
 
         if (!AppSession.IsAdmin && AppSession.CurrentUser?.Id != user.Id)
-            throw new UnauthorizedAccessException("אין הרשאה לעדכן פרטים של משתמש אחר.");
+            return 0;
 
         await InitializeAsync();
         return await _connection!.UpdateAsync(user);
@@ -367,10 +356,11 @@ public class SQLiteDatabaseService : IDatabaseService
 
     public async Task<int> SaveSearchHistoryAsync(SearchHistory history)
     {
-        EnsurePermission(UserRole.Customer, "שמירת היסטוריית חיפוש");
+        if (!AppSession.HasPermission(UserRole.Customer))
+            return 0;
 
         if (!AppSession.IsAdmin && AppSession.CurrentUser?.Id != history.UserId)
-            throw new UnauthorizedAccessException("אין הרשאה לשמור היסטוריה עבור משתמש אחר.");
+            return 0;
 
         await InitializeAsync();
         return await _connection!.InsertAsync(history);
@@ -378,10 +368,11 @@ public class SQLiteDatabaseService : IDatabaseService
 
     public async Task<List<SearchHistory>> GetSearchHistoryByUserAsync(int userId)
     {
-        EnsurePermission(UserRole.Customer, "צפייה בהיסטוריית חיפושים");
+        if (!AppSession.HasPermission(UserRole.Customer))
+            return new List<SearchHistory>();
 
         if (!AppSession.IsAdmin && AppSession.CurrentUser?.Id != userId)
-            throw new UnauthorizedAccessException("אין הרשאה לצפות בהיסטוריה של משתמש אחר.");
+            return new List<SearchHistory>();
 
         await InitializeAsync();
         return await _connection!.Table<SearchHistory>()
@@ -392,10 +383,11 @@ public class SQLiteDatabaseService : IDatabaseService
 
     public async Task<int> DeleteSearchHistoryAsync(SearchHistory history)
     {
-        EnsurePermission(UserRole.Customer, "מחיקת פריט מהיסטוריית חיפושים");
+        if (!AppSession.HasPermission(UserRole.Customer))
+            return 0;
 
         if (!AppSession.IsAdmin && AppSession.CurrentUser?.Id != history.UserId)
-            throw new UnauthorizedAccessException("אין הרשאה למחוק היסטוריה של משתמש אחר.");
+            return 0;
 
         await InitializeAsync();
         return await _connection!.DeleteAsync(history);
@@ -407,7 +399,8 @@ public class SQLiteDatabaseService : IDatabaseService
 
     public async Task<List<User>> GetAllUsersAsync()
     {
-        EnsurePermission(UserRole.Admin, "צפייה ברשימת כל המשתמשים");
+        if (!AppSession.HasPermission(UserRole.Admin))
+            return new List<User>();
 
         await InitializeAsync();
         return await _connection!.Table<User>()
@@ -420,7 +413,8 @@ public class SQLiteDatabaseService : IDatabaseService
     /// </summary>
     public async Task<bool> AddUserByAdminAsync(User user)
     {
-        EnsurePermission(UserRole.Admin, "הוספת משתמש ע\"י מנהל");
+        if (!AppSession.HasPermission(UserRole.Admin))
+            return false;
 
         await InitializeAsync();
 
@@ -428,7 +422,9 @@ public class SQLiteDatabaseService : IDatabaseService
         if (exists)
             return false;
 
-        user.Role = user.Role == "Admin" ? "Admin" : "Customer";
+        if (user.Role != "Admin")
+            user.Role = "Customer";
+
         user.CreatedAt = DateTime.Now;
 
         int result = await _connection!.InsertAsync(user);
@@ -440,10 +436,12 @@ public class SQLiteDatabaseService : IDatabaseService
     /// </summary>
     public async Task<int> UpdateUserRoleAsync(int userId, string newRole)
     {
-        EnsurePermission(UserRole.Admin, "עדכון הרשאות מנהל למשתמש");
+        if (!AppSession.HasPermission(UserRole.Admin))
+            return 0;
 
-        if (AppSession.CurrentUser?.Id == userId)
-            throw new InvalidOperationException("לא ניתן לשנות את הרשאת המנהל המחובר כרגע.");
+        // מונע מהמנהל המחובר לשנות לעצמו הרשאה
+        if (AppSession.CurrentUser != null && AppSession.CurrentUser.Id == userId)
+            return 0;
 
         await InitializeAsync();
 
@@ -451,9 +449,14 @@ public class SQLiteDatabaseService : IDatabaseService
             .Where(u => u.Id == userId)
             .FirstOrDefaultAsync();
 
-        if (user == null) return 0;
+        if (user == null)
+            return 0;
 
-        user.Role = newRole == "Admin" ? "Admin" : "Customer";
+        if (newRole == "Admin")
+            user.Role = "Admin";
+        else
+            user.Role = "Customer";
+
         return await _connection.UpdateAsync(user);
     }
 
@@ -462,10 +465,12 @@ public class SQLiteDatabaseService : IDatabaseService
     /// </summary>
     public async Task<int> SetUserBlockedAsync(int userId, bool isBlocked)
     {
-        EnsurePermission(UserRole.Admin, "חסימה / שחרור משתמש");
+        if (!AppSession.HasPermission(UserRole.Admin))
+            return 0;
 
-        if (AppSession.CurrentUser?.Id == userId)
-            throw new InvalidOperationException("לא ניתן לחסום את המנהל המחובר כרגע.");
+        // מונע מהמנהל המחובר לחסום את עצמו
+        if (AppSession.CurrentUser != null && AppSession.CurrentUser.Id == userId)
+            return 0;
 
         await InitializeAsync();
 
@@ -473,7 +478,8 @@ public class SQLiteDatabaseService : IDatabaseService
             .Where(u => u.Id == userId)
             .FirstOrDefaultAsync();
 
-        if (user == null) return 0;
+        if (user == null)
+            return 0;
 
         user.IsBlocked = isBlocked;
         return await _connection.UpdateAsync(user);
@@ -481,10 +487,12 @@ public class SQLiteDatabaseService : IDatabaseService
 
     public async Task<int> DeleteUserAsync(User user)
     {
-        EnsurePermission(UserRole.Admin, "מחיקת משתמש");
+        if (!AppSession.HasPermission(UserRole.Admin))
+            return 0;
 
-        if (AppSession.CurrentUser?.Id == user.Id)
-            throw new InvalidOperationException("לא ניתן למחוק את המנהל המחובר כרגע.");
+        // מונע מהמנהל המחובר למחוק את עצמו
+        if (AppSession.CurrentUser != null && AppSession.CurrentUser.Id == user.Id)
+            return 0;
 
         await InitializeAsync();
 
@@ -498,7 +506,8 @@ public class SQLiteDatabaseService : IDatabaseService
 
     public async Task<int> DeleteRestaurantAsync(Restaurant restaurant)
     {
-        EnsurePermission(UserRole.Admin, "מחיקת מסעדה");
+        if (!AppSession.HasPermission(UserRole.Admin))
+            return 0;
 
         await InitializeAsync();
 

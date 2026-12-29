@@ -6,9 +6,10 @@ namespace ViewModels;
 /// <summary>
 /// ViewModel לפריט משתמש בודד בתוך ObservableCollection<UserItemViewModel> במסך הניהול (AdminPage)
 /// בדומה לדוגמת TaskItemViewModel ממטלת האסינכרוניות
-/// </summary>
 public class UserItemViewModel : BaseViewModel
 {
+    private readonly AdminViewModel _adminViewModel;
+
     public User Model { get; }
 
     public int Id => Model.Id;
@@ -34,17 +35,14 @@ public class UserItemViewModel : BaseViewModel
     public ICommand ToggleBlockCommand { get; }
     public ICommand DeleteCommand { get; }
 
-    public UserItemViewModel(
-        User user,
-        Func<UserItemViewModel, Task> onToggleRole,
-        Func<UserItemViewModel, Task> onToggleBlock,
-        Func<UserItemViewModel, Task> onDelete)
+    public UserItemViewModel(User user, AdminViewModel adminViewModel)
     {
         Model = user;
+        _adminViewModel = adminViewModel;
 
-        ToggleRoleCommand = new Command(async () => await onToggleRole(this), () => IsNotCurrentUser);
-        ToggleBlockCommand = new Command(async () => await onToggleBlock(this), () => IsNotCurrentUser);
-        DeleteCommand = new Command(async () => await onDelete(this), () => IsNotCurrentUser);
+        ToggleRoleCommand = new Command(async () => await _adminViewModel.ToggleRoleAsync(this), () => IsNotCurrentUser);
+        ToggleBlockCommand = new Command(async () => await _adminViewModel.ToggleBlockAsync(this), () => IsNotCurrentUser);
+        DeleteCommand = new Command(async () => await _adminViewModel.DeleteUserAsync(this), () => IsNotCurrentUser);
     }
 
     /// <summary>

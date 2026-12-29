@@ -21,7 +21,10 @@ public static class AppSession
             if (CurrentUser == null)
                 return UserRole.Guest;
 
-            return CurrentUser.Role == "Admin" ? UserRole.Admin : UserRole.Customer;
+            if (CurrentUser.Role == "Admin")
+                return UserRole.Admin;
+
+            return UserRole.Customer;
         }
     }
 
@@ -34,12 +37,19 @@ public static class AppSession
     /// <summary>
     /// תיאור רמת ההרשאה הנוכחית לתצוגה בעברית
     /// </summary>
-    public static string CurrentRoleDisplay => CurrentRole switch
+    public static string CurrentRoleDisplay
     {
-        UserRole.Admin => "מנהל מערכת",
-        UserRole.Customer => "משתמש רשום",
-        _ => "אורח"
-    };
+        get
+        {
+            if (CurrentRole == UserRole.Admin)
+                return "מנהל מערכת";
+
+            if (CurrentRole == UserRole.Customer)
+                return "משתמש רשום";
+
+            return "אורח";
+        }
+    }
 
     /// <summary>
     /// בדיקת בקרת גישה כללית: האם רמת ההרשאה של המשתמש הנוכחי מספיקה לרמה הנדרשת
@@ -54,23 +64,34 @@ public static class AppSession
     /// </summary>
     public static bool CanAccessScreen(string routeName)
     {
-        return routeName switch
+        // מסכים פתוחים לכל (אורח, משתמש רשום, מנהל)
+        if (routeName == "WelcomePage" ||
+            routeName == "HomePage" ||
+            routeName == "RegisterPage" ||
+            routeName == "LoginPage" ||
+            routeName == "AddRatingPage" ||
+            routeName == "AboutPage" ||
+            routeName == "ContactPage")
         {
-            // מסכים פתוחים לכל (אורח, משתמש רשום, מנהל)
-            "WelcomePage" or "HomePage" or "RegisterPage" or "LoginPage" or
-            "AddRatingPage" or "AboutPage" or "ContactPage"
-                => HasPermission(UserRole.Guest),
+            return HasPermission(UserRole.Guest);
+        }
 
-            // מסכים למשתמש רשום ולמנהל בלבד
-            "PreferencesPage" or "ResultsPage" or "HistoryPage" or "UpdateProfilePage"
-                => HasPermission(UserRole.Customer),
+        // מסכים למשתמש רשום ולמנהל בלבד
+        if (routeName == "PreferencesPage" ||
+            routeName == "ResultsPage" ||
+            routeName == "HistoryPage" ||
+            routeName == "UpdateProfilePage")
+        {
+            return HasPermission(UserRole.Customer);
+        }
 
-            // מסכים למנהל מערכת בלבד
-            "AdminPage"
-                => HasPermission(UserRole.Admin),
+        // מסכים למנהל מערכת בלבד
+        if (routeName == "AdminPage")
+        {
+            return HasPermission(UserRole.Admin);
+        }
 
-            _ => false
-        };
+        return false;
     }
 
     /// <summary>

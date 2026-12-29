@@ -145,41 +145,22 @@ public class AdminViewModel : BaseViewModel
 
         IsLoading = true;
 
-        try
+        var usersList = await _databaseService.GetAllUsersAsync();
+        Users.Clear();
+        foreach (var u in usersList)
         {
-            var usersList = await _databaseService.GetAllUsersAsync();
-            Users.Clear();
-            foreach (var u in usersList)
-            {
-                Users.Add(CreateUserItem(u));
-            }
-
-            var restaurantsList = await _databaseService.GetAllRestaurantsAsync();
-            Restaurants.Clear();
-            foreach (var r in restaurantsList)
-            {
-                Restaurants.Add(r);
-            }
-
-            RefreshCounters();
+            Users.Add(new UserItemViewModel(u, this));
         }
-        catch (UnauthorizedAccessException ex)
+
+        var restaurantsList = await _databaseService.GetAllRestaurantsAsync();
+        Restaurants.Clear();
+        foreach (var r in restaurantsList)
         {
-            await ShowAlertAsync("גישה נדחתה", ex.Message, "אישור");
+            Restaurants.Add(r);
         }
-        finally
-        {
-            IsLoading = false;
-        }
-    }
 
-    private UserItemViewModel CreateUserItem(User user)
-    {
-        return new UserItemViewModel(
-            user,
-            onToggleRole: OnToggleRoleAsync,
-            onToggleBlock: OnToggleBlockAsync,
-            onDelete: OnDeleteUserAsync);
+        RefreshCounters();
+        IsLoading = false;
     }
 
     private async Task OnAddUserAsync()
@@ -195,103 +176,95 @@ public class AdminViewModel : BaseViewModel
         IsLoading = true;
         ((Command)AddUserCommand).ChangeCanExecute();
 
-        try
+        var newUser = new User
         {
-            var newUser = new User
-            {
-                Username = NewUsername.Trim(),
-                Password = NewPassword,
-                FullName = string.IsNullOrWhiteSpace(NewFullName) ? NewUsername.Trim() : NewFullName.Trim(),
-                Email = NewEmail.Trim(),
-                Role = NewUserIsAdmin ? "Admin" : "Customer",
-                IsBlocked = false
-            };
+            Username = NewUsername.Trim(),
+            Password = NewPassword,
+            FullName = string.IsNullOrWhiteSpace(NewFullName) ? NewUsername.Trim() : NewFullName.Trim(),
+            Email = NewEmail.Trim(),
+            Role = NewUserIsAdmin ? "Admin" : "Customer",
+            IsBlocked = false
+        };
 
-            bool created = await _databaseService.AddUserByAdminAsync(newUser);
-            if (created)
-            {
-                // הוספה דינאמית לאוסף ה-ObservableCollection כדי שהמסך יתעדכן מיידית
-                Users.Add(CreateUserItem(newUser));
-                RefreshCounters();
+        bool created = await _databaseService.AddUserByAdminAsync(newUser);
 
-                NewUsername = string.Empty;
-                NewPassword = string.Empty;
-                NewFullName = string.Empty;
-                NewEmail = string.Empty;
-                NewUserIsAdmin = false;
+        IsLoading = false;
+        ((Command)AddUserCommand).ChangeCanExecute();
 
-                await ShowAlertAsync("הצלחה", $"המשתמש \"{newUser.Username}\" נוסף בהצלחה!", "אישור");
-            }
-            else
-            {
-                await ShowAlertAsync("שגיאה", "שם המשתמש כבר קיים במערכת.", "אישור");
-            }
+        if (created)
+        {
+            // הוספה דינאמית לאוסף ה-ObservableCollection כדי שהמסך יתעדכן מיידית
+            Users.Add(new UserItemViewModel(newUser, this));
+            RefreshCounters();
+
+            NewUsername = string.Empty;
+            NewPassword = string.Empty;
+            NewFullName = string.Empty;
+            NewEmail = string.Empty;
+            NewUserIsAdmin = false;
+
+            await ShowAlertAsync("הצלחה", $"המשתמש \"{newUser.Username}\" נוסף בהצלחה!", "אישור");
         }
-        catch (UnauthorizedAccessException ex)
+        else
         {
-            await ShowAlertAsync("גישה נדחתה", ex.Message, "אישור");
-        }
-        finally
-        {
-            IsLoading = false;
-            ((Command)AddUserCommand).ChangeCanExecute();
+            await ShowAlertAsync("שגיאה", "לא ניתן להוסיף את המשתמש (ייתכן ששם המשתמש כבר קיים).", "אישור");
         }
     }
 
-    private async Task OnToggleRoleAsync(UserItemViewModel item)
+    public async Task ToggleRoleAsync(UserItemViewModel item)
     {
         if (!await EnsureAccessAsync(UserRole.Admin)) return;
 
         string newRole = item.IsAdminRole ? "Customer" : "Admin";
+        int updated = await _databaseService.UpdateUserRoleAsync(item.Id, newRole);
 
-        try
+        if (updated > 0)
         {
-            await _databaseService.UpdateUserRoleAsync(item.Id, newRole);
             item.Model.Role = newRole;
             item.RefreshDisplay();
             RefreshCounters();
         }
-        catch (Exception ex)
+        else
         {
-            await ShowAlertAsync("פעולה נכשלה", ex.Message, "אישור");
+            await ShowAlertAsync("פעולה לא מותרת", "לא ניתן לשנות את הרשאת המשתמש הזה.", "אישור");
         }
     }
 
-    private async Task OnToggleBlockAsync(UserItemViewModel item)
+    public async Task ToggleBlockAsync(UserItemViewModel item)
     {
         if (!await EnsureAccessAsync(UserRole.Admin)) return;
 
         bool newBlockedState = !item.IsBlocked;
+        int updated = await _databaseService.SetUserBlockedAsync(item.Id, newBlockedState);
 
-        try
+        if (updated > 0)
         {
-            await _databaseService.SetUserBlockedAsync(item.Id, newBlockedState);
             item.Model.IsBlocked = newBlockedState;
             item.RefreshDisplay();
             RefreshCounters();
         }
-        catch (Exception ex)
+        else
         {
-            await ShowAlertAsync("פעולה נכשלה", ex.Message, "אישור");
+            await ShowAlertAsync("פעולה לא מותרת", "לא ניתן לשנות את סטטוס החסימה של המשתמש הזה.", "אישור");
         }
     }
 
-    private async Task OnDeleteUserAsync(UserItemViewModel item)
+    public async Task DeleteUserAsync(UserItemViewModel item)
     {
         if (!await EnsureAccessAsync(UserRole.Admin)) return;
 
         bool confirm = await ShowConfirmAsync("אישור מחיקה", $"האם למחוק את המשתמש \"{item.Username}\"?", "מחק", "ביטול");
         if (!confirm) return;
 
-        try
+        int deleted = await _databaseService.DeleteUserAsync(item.Model);
+        if (deleted > 0)
         {
-            await _databaseService.DeleteUserAsync(item.Model);
             Users.Remove(item);
             RefreshCounters();
         }
-        catch (Exception ex)
+        else
         {
-            await ShowAlertAsync("פעולה נכשלה", ex.Message, "אישור");
+            await ShowAlertAsync("פעולה לא מותרת", "לא ניתן למחוק את המשתמש הזה.", "אישור");
         }
     }
 
@@ -302,14 +275,10 @@ public class AdminViewModel : BaseViewModel
         bool confirm = await ShowConfirmAsync("אישור מחיקה", $"האם למחוק את המסעדה \"{restaurant.Name}\" ואת כל דירוגיה?", "מחק", "ביטול");
         if (!confirm) return;
 
-        try
+        int deleted = await _databaseService.DeleteRestaurantAsync(restaurant);
+        if (deleted > 0)
         {
-            await _databaseService.DeleteRestaurantAsync(restaurant);
             Restaurants.Remove(restaurant);
-        }
-        catch (Exception ex)
-        {
-            await ShowAlertAsync("פעולה נכשלה", ex.Message, "אישור");
         }
     }
 

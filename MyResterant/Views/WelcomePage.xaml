@@ -16,8 +16,9 @@
                 Padding="30">
             <VerticalStackLayout Spacing="20">
 
-                <Image Source="dotnet_bot.png"
-                       HeightRequest="130"
+                <Image Source="myrestaurant_logo.jpg"
+                       HeightRequest="180"
+                       Aspect="AspectFit"
                        HorizontalOptions="Center" />
 
                 <Label Text="ברוכים הבאים ל-MyRestaurant"
