@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ViewModels"
+             x:Class="Views.PreferencesPage"
+             x:DataType="vm:PreferencesViewModel"
+             Title="{Binding Title}"
+             FlowDirection="RightToLeft">
+
+    <ScrollView Padding="20">
+        <Border Style="{StaticResource CardBorder}"
+                HorizontalOptions="Center"
+                MaximumWidthRequest="500"
+                Padding="25">
+            <VerticalStackLayout Spacing="16">
+
+                <Label Text="בחירת מיקום והעדפות"
+                       Style="{StaticResource PageTitleLabel}" />
+
+                <Label Text="בחרו מיקום וסמנו את הקטגוריות שחשובות לכם (אפשר לבחור 3, 2, 1 או בכלל בלי העדפות):"
+                       FontSize="13"
+                       HorizontalTextAlignment="Center"
+                       TextColor="{StaticResource Gray500}" />
+
+                <!-- בחירת מיקום -->
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="מיקום המסעדה המבוקש" Style="{StaticResource FieldLabel}" />
+                    <Picker ItemsSource="{Binding Locations}"
+                            SelectedItem="{Binding SelectedLocation, Mode=TwoWay}"
+                            Title="בחרו עיר / מיקום" />
+                </VerticalStackLayout>
+
+                <!-- העדפת אוכל -->
+                <Border StrokeShape="RoundRectangle 8" Stroke="{StaticResource Gray200}" Padding="12">
+                    <VerticalStackLayout Spacing="8">
+                        <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                            <CheckBox IsChecked="{Binding UseFoodPreference, Mode=TwoWay}" />
+                            <Label Text="העדפת רמת אוכל מינימלית"
+                                   FontAttributes="Bold"
+                                   VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+
+                        <Grid ColumnDefinitions="*,Auto,Auto"
+                              ColumnSpacing="10"
+                              IsVisible="{Binding UseFoodPreference}">
+                            <Label Grid.Column="0" Text="אוכל בדירוג לפחות:" VerticalOptions="Center" />
+                            <Label Grid.Column="1"
+                                   Text="{Binding MinFoodRating, StringFormat='{0}+'}"
+                                   FontSize="18" FontAttributes="Bold"
+                                   TextColor="{StaticResource Primary}"
+                                   VerticalOptions="Center" />
+                            <Stepper Grid.Column="2"
+                                     Minimum="1" Maximum="10" Increment="1"
+                                     Value="{Binding MinFoodRating, Mode=TwoWay}" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- העדפת שירות -->
+                <Border StrokeShape="RoundRectangle 8" Stroke="{StaticResource Gray200}" Padding="12">
+                    <VerticalStackLayout Spacing="8">
+                        <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                            <CheckBox IsChecked="{Binding UseServicePreference, Mode=TwoWay}" />
+                            <Label Text="העדפת רמת שירות מינימלית"
+                                   FontAttributes="Bold"
+                                   VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+
+                        <Grid ColumnDefinitions="*,Auto,Auto"
+                              ColumnSpacing="10"
+                              IsVisible="{Binding UseServicePreference}">
+                            <Label Grid.Column="0" Text="שירות בדירוג לפחות:" VerticalOptions="Center" />
+                            <Label Grid.Column="1"
+                                   Text="{Binding MinServiceRating, StringFormat='{0}+'}"
+                                   FontSize="18" FontAttributes="Bold"
+                                   TextColor="{StaticResource Primary}"
+                                   VerticalOptions="Center" />
+                            <Stepper Grid.Column="2"
+                                     Minimum="1" Maximum="10" Increment="1"
+                                     Value="{Binding MinServiceRating, Mode=TwoWay}" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- העדפת מחירים -->
+                <Border StrokeShape="RoundRectangle 8" Stroke="{StaticResource Gray200}" Padding="12">
+                    <VerticalStackLayout Spacing="8">
+                        <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                            <CheckBox IsChecked="{Binding UsePricePreference, Mode=TwoWay}" />
+                            <Label Text="העדפת רמת מחירים מינימלית (1=יקר, 10=משתלם)"
+                                   FontAttributes="Bold"
+                                   VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+
+                        <Grid ColumnDefinitions="*,Auto,Auto"
+                              ColumnSpacing="10"
+                              IsVisible="{Binding UsePricePreference}">
+                            <Label Grid.Column="0" Text="מחיר בדירוג לפחות:" VerticalOptions="Center" />
+                            <Label Grid.Column="1"
+                                   Text="{Binding MinPriceRating, StringFormat='{0}+'}"
+                                   FontSize="18" FontAttributes="Bold"
+                                   TextColor="{StaticResource Primary}"
+                                   VerticalOptions="Center" />
+                            <Stepper Grid.Column="2"
+                                     Minimum="1" Maximum="10" Increment="1"
+                                     Value="{Binding MinPriceRating, Mode=TwoWay}" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Button Text="מצא את 10 המסעדות הכי מתאימות"
+                        Command="{Binding FindTopRestaurantsCommand}"
+                        Style="{StaticResource PrimaryButton}" />
+
+                <Button Text="ללא העדפות - הצג את 10 הכי טובות בהכל"
+                        Command="{Binding ShowAllBestCommand}"
+                        Style="{StaticResource OutlineButton}" />
+
+            </VerticalStackLayout>
+        </Border>
+    </ScrollView>
+</ContentPage>

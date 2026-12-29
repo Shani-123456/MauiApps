@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Shell x:Class="MyResterant.AppShell"
+       xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:views="clr-namespace:Views"
+       Title="MyRestaurant"
+       FlyoutBehavior="Flyout"
+       FlowDirection="RightToLeft">
+
+    <!-- מסך פתיחה (WelcomePage) - ללא תפריט צד, מוצג ראשון בהפעלת האפליקציה -->
+    <FlyoutItem Title="ברוכים הבאים"
+                Route="WelcomePage"
+                FlyoutItemIsVisible="False">
+        <ShellContent Title="ברוכים הבאים"
+                      ContentTemplate="{DataTemplate views:WelcomePage}"
+                      Shell.FlyoutBehavior="Disabled" />
+    </FlyoutItem>
+
+    <!-- מסך הבית עם 3 האפשרויות - זמין לכל רמות ההרשאה (אורח / רשום / מנהל) -->
+    <FlyoutItem Title="מסך הבית" Route="HomePage">
+        <ShellContent ContentTemplate="{DataTemplate views:HomePage}" />
+    </FlyoutItem>
+
+    <!-- מסכי משתמש רשום ומנהל בלבד (מוצגים לאחר התחברות) -->
+    <FlyoutItem x:Name="PreferencesFlyoutItem"
+                Title="בחירת העדפות מסעדה"
+                Route="PreferencesPage"
+                FlyoutItemIsVisible="False">
+        <ShellContent ContentTemplate="{DataTemplate views:PreferencesPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem x:Name="ResultsFlyoutItem"
+                Title="10 המסעדות המומלצות"
+                Route="ResultsPage"
+                FlyoutItemIsVisible="False">
+        <ShellContent ContentTemplate="{DataTemplate views:ResultsPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem x:Name="HistoryFlyoutItem"
+                Title="היסטוריית חיפושים"
+                Route="HistoryPage"
+                FlyoutItemIsVisible="False">
+        <ShellContent ContentTemplate="{DataTemplate views:HistoryPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem x:Name="UpdateProfileFlyoutItem"
+                Title="עדכון פרופיל וסיסמה"
+                Route="UpdateProfilePage"
+                FlyoutItemIsVisible="False">
+        <ShellContent ContentTemplate="{DataTemplate views:UpdateProfilePage}" />
+    </FlyoutItem>
+
+    <!-- מסך מנהל בלבד (רמת הרשאה 3 - Admin) -->
+    <FlyoutItem x:Name="AdminFlyoutItem"
+                Title="ניהול מערכת (Admin)"
+                Route="AdminPage"
+                FlyoutItemIsVisible="False">
+        <ShellContent ContentTemplate="{DataTemplate views:AdminPage}" />
+    </FlyoutItem>
+
+    <!-- מסכי מידע בסיסיים - זמינים לכולם -->
+    <FlyoutItem Title="אודות"
+                Route="AboutPage">
+        <ShellContent ContentTemplate="{DataTemplate views:AboutPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="צור קשר" Route="ContactPage">
+        <ShellContent ContentTemplate="{DataTemplate views:ContactPage}" />
+    </FlyoutItem>
+
+    <!-- פעולת התנתקות מתפריט ההמבורגר -->
+    <MenuItem x:Name="LogoutMenuItem"
+              Text="התנתק מהחשבון"
+              IsEnabled="False"
+              Clicked="OnLogoutMenuItemClicked" />
+
+</Shell>

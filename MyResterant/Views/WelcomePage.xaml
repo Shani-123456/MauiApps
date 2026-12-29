@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ViewModels"
+             x:Class="Views.WelcomePage"
+             x:DataType="vm:WelcomeViewModel"
+             Title="{Binding Title}"
+             FlowDirection="RightToLeft"
+             Shell.FlyoutBehavior="Disabled">
+
+    <Grid Padding="24">
+        <Border Style="{StaticResource CardBorder}"
+                VerticalOptions="Center"
+                HorizontalOptions="Center"
+                MaximumWidthRequest="420"
+                Padding="30">
+            <VerticalStackLayout Spacing="20">
+
+                <Image Source="dotnet_bot.png"
+                       HeightRequest="130"
+                       HorizontalOptions="Center" />
+
+                <Label Text="ברוכים הבאים ל-MyRestaurant"
+                       Style="{StaticResource PageTitleLabel}" />
+
+                <Label Text="אפליקציית דירוג מסעדות ובחירת המסעדה הכי טובה בשבילך — לפי אוכל, שירות, מחיר ומיקום (1 עד 10)!"
+                       HorizontalTextAlignment="Center"
+                       TextColor="{StaticResource Gray500}" />
+
+                <Button Text="כניסה למסך הבית"
+                        Command="{Binding EnterHomeCommand}"
+                        Style="{StaticResource PrimaryButton}"
+                        Margin="0,10,0,0" />
+
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentPage>

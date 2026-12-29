@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ViewModels"
+             x:Class="Views.LoginPage"
+             x:DataType="vm:LoginViewModel"
+             Title="{Binding Title}"
+             FlowDirection="RightToLeft"
+             Shell.FlyoutBehavior="Disabled">
+
+    <ScrollView Padding="20">
+        <Border Style="{StaticResource CardBorder}"
+                VerticalOptions="Center"
+                HorizontalOptions="Center"
+                MaximumWidthRequest="420"
+                Padding="25">
+            <VerticalStackLayout Spacing="15">
+
+                <Label Text="כניסה ממשתמש קיים"
+                       Style="{StaticResource PageTitleLabel}" />
+
+                <Label Text="התחברו כדי לבחור העדפות ולקבל את 10 המסעדות הכי מתאימות לכם."
+                       FontSize="13"
+                       HorizontalTextAlignment="Center"
+                       TextColor="{StaticResource Gray500}" />
+
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="שם משתמש" Style="{StaticResource FieldLabel}" />
+                    <Entry Text="{Binding Username, Mode=TwoWay}"
+                           Placeholder="הזינו שם משתמש..."
+                           HeightRequest="45" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="סיסמה" Style="{StaticResource FieldLabel}" />
+                    <Entry Text="{Binding Password, Mode=TwoWay}"
+                           IsPassword="True"
+                           Placeholder="הזינו סיסמה..."
+                           HeightRequest="45" />
+                </VerticalStackLayout>
+
+                <Label Text="{Binding ErrorMessage}"
+                       TextColor="#D32F2F"
+                       FontSize="13"
+                       HorizontalTextAlignment="Center"
+                       IsVisible="{Binding HasError}" />
+
+                <ActivityIndicator IsRunning="{Binding IsLoading}"
+                                   IsVisible="{Binding IsLoading}"
+                                   Color="{StaticResource Primary}"
+                                   HeightRequest="30" />
+
+                <Button Text="התחבר"
+                        Command="{Binding LoginCommand}"
+                        Style="{StaticResource SuccessButton}" />
+
+                <Button Text="אין לך חשבון? לחץ כאן להרשמה"
+                        Command="{Binding NavigateToRegisterCommand}"
+                        BackgroundColor="Transparent"
+                        TextColor="{StaticResource Primary}"
+                        FontSize="13" />
+
+                <Button Text="חזרה למסך הבית"
+                        Command="{Binding BackToHomeCommand}"
+                        Style="{StaticResource OutlineButton}" />
+
+            </VerticalStackLayout>
+        </Border>
+    </ScrollView>
+</ContentPage>

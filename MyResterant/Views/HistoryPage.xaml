@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ViewModels"
+             xmlns:models="clr-namespace:Models"
+             x:Class="Views.HistoryPage"
+             x:DataType="vm:HistoryViewModel"
+             x:Name="HistoryRootPage"
+             Title="{Binding Title}"
+             FlowDirection="RightToLeft">
+
+    <Grid RowDefinitions="Auto,*" Padding="16" RowSpacing="12">
+
+        <Border Grid.Row="0" Style="{StaticResource CardBorder}" Padding="16">
+            <VerticalStackLayout Spacing="4">
+                <Label Text="היסטוריית חיפושי המסעדות שלי" Style="{StaticResource PageTitleLabel}" />
+                <Label Text="כאן ניתן לראות את כל החיפושים שביצעת, להפעיל חיפוש מחדש או למחוק אותו."
+                       FontSize="13"
+                       HorizontalTextAlignment="Center"
+                       TextColor="{StaticResource Gray500}" />
+            </VerticalStackLayout>
+        </Border>
+
+        <Grid Grid.Row="1">
+            <ActivityIndicator IsRunning="{Binding IsLoading}"
+                               IsVisible="{Binding IsLoading}"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center" />
+
+            <VerticalStackLayout IsVisible="{Binding HasNoHistory}"
+                                 VerticalOptions="Center"
+                                 HorizontalOptions="Center"
+                                 Spacing="8">
+                <Label Text="עדיין לא נשמרו חיפושים בהיסטוריה."
+                       FontAttributes="Bold"
+                       HorizontalTextAlignment="Center" />
+                <Label Text="בצעו חיפוש במסך ההעדפות והוא יישמר כאן אוטומטית."
+                       FontSize="13"
+                       TextColor="{StaticResource Gray500}"
+                       HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+
+            <CollectionView ItemsSource="{Binding HistoryItems}"
+                            IsVisible="{Binding HasNoHistory, Converter={StaticResource InverseBoolConverter}}"
+                            SelectionMode="None">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:SearchHistory">
+                        <Border Style="{StaticResource CardBorder}" Padding="14" Margin="0,0,0,10">
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="{Binding CriteriaSummary}" FontAttributes="Bold" FontSize="15" />
+                                <HorizontalStackLayout Spacing="16">
+                                    <Label Text="{Binding DateDisplay, StringFormat='תאריך: {0}'}" FontSize="12" TextColor="{StaticResource Gray500}" />
+                                    <Label Text="{Binding ResultsCount, StringFormat='נמצאו: {0} מסעדות'}" FontSize="12" TextColor="{StaticResource Primary}" FontAttributes="Bold" />
+                                </HorizontalStackLayout>
+
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                    <Button Grid.Column="0"
+                                            Text="הצג תוצאות שוב"
+                                            FontSize="13"
+                                            HeightRequest="40"
+                                            Style="{StaticResource PrimaryButton}"
+                                            Command="{Binding Source={x:Reference HistoryRootPage}, Path=BindingContext.ReRunSearchCommand}"
+                                            CommandParameter="{Binding .}" />
+                                    <Button Grid.Column="1"
+                                            Text="מחק"
+                                            FontSize="13"
+                                            HeightRequest="40"
+                                            Style="{StaticResource DangerButton}"
+                                            Command="{Binding Source={x:Reference HistoryRootPage}, Path=BindingContext.DeleteHistoryCommand}"
+                                            CommandParameter="{Binding .}" />
+                                </Grid>
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Grid>
+
+    </Grid>
+</ContentPage>

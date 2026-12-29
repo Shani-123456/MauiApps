@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ViewModels"
+             x:Class="Views.RegisterPage"
+             x:DataType="vm:RegisterViewModel"
+             Title="{Binding Title}"
+             FlowDirection="RightToLeft"
+             Shell.FlyoutBehavior="Disabled">
+
+    <ScrollView Padding="20">
+        <Border Style="{StaticResource CardBorder}"
+                VerticalOptions="Center"
+                HorizontalOptions="Center"
+                MaximumWidthRequest="420"
+                Padding="25">
+            <VerticalStackLayout Spacing="14">
+
+                <Label Text="הרשמה לאתר"
+                       Style="{StaticResource PageTitleLabel}" />
+
+                <Label Text="צרו חשבון חדש כדי לקבל המלצות מותאמות אישית למסעדות."
+                       FontSize="13"
+                       HorizontalTextAlignment="Center"
+                       TextColor="{StaticResource Gray500}" />
+
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="שם משתמש *" Style="{StaticResource FieldLabel}" />
+                    <Entry Text="{Binding Username, Mode=TwoWay}"
+                           Placeholder="בחרו שם משתמש..."
+                           HeightRequest="45" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="שם מלא (רשות)" Style="{StaticResource FieldLabel}" />
+                    <Entry Text="{Binding FullName, Mode=TwoWay}"
+                           Placeholder="הזינו שם מלא..."
+                           HeightRequest="45" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="כתובת אימייל (רשות)" Style="{StaticResource FieldLabel}" />
+                    <Entry Text="{Binding Email, Mode=TwoWay}"
+                           Placeholder="example@email.com"
+                           Keyboard="Email"
+                           HeightRequest="45" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="סיסמה *" Style="{StaticResource FieldLabel}" />
+                    <Entry Text="{Binding Password, Mode=TwoWay}"
+                           IsPassword="True"
+                           Placeholder="הזינו סיסמה..."
+                           HeightRequest="45" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="אימות סיסמה *" Style="{StaticResource FieldLabel}" />
+                    <Entry Text="{Binding ConfirmPassword, Mode=TwoWay}"
+                           IsPassword="True"
+                           Placeholder="הזינו את הסיסמה שוב..."
+                           HeightRequest="45" />
+                </VerticalStackLayout>
+
+                <Label Text="✓ הסיסמאות תואמות"
+                       TextColor="#2E7D32"
+                       FontSize="13"
+                       FontAttributes="Bold"
+                       HorizontalOptions="Center"
+                       IsVisible="{Binding IsPasswordMatch}" />
+
+                <Label Text="{Binding ErrorMessage}"
+                       TextColor="#D32F2F"
+                       FontSize="13"
+                       HorizontalTextAlignment="Center"
+                       IsVisible="{Binding HasError}" />
+
+                <ActivityIndicator IsRunning="{Binding IsLoading}"
+                                   IsVisible="{Binding IsLoading}"
+                                   Color="{StaticResource Primary}"
+                                   HeightRequest="30" />
+
+                <Button Text="הירשם ושמור"
+                        Command="{Binding RegisterCommand}"
+                        Style="{StaticResource PrimaryButton}" />
+
+                <Button Text="חזרה למסך הבית"
+                        Command="{Binding BackToHomeCommand}"
+                        Style="{StaticResource OutlineButton}" />
+
+            </VerticalStackLayout>
+        </Border>
+    </ScrollView>
+</ContentPage>

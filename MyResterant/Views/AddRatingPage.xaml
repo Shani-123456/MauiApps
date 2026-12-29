@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ViewModels"
+             x:Class="Views.AddRatingPage"
+             x:DataType="vm:AddRatingViewModel"
+             Title="{Binding Title}"
+             FlowDirection="RightToLeft">
+
+    <ScrollView Padding="20">
+        <Border Style="{StaticResource CardBorder}"
+                HorizontalOptions="Center"
+                MaximumWidthRequest="480"
+                Padding="25">
+            <VerticalStackLayout Spacing="16">
+
+                <Label Text="הוספת דירוג מסעדה"
+                       Style="{StaticResource PageTitleLabel}" />
+
+                <Label Text="דרגו מ-1 עד 10 בכל קטגוריה (1 = אוכל לא טוב / שירות רע / מחיר יקר מאוד, 10 = הכי טוב):"
+                       FontSize="13"
+                       HorizontalTextAlignment="Center"
+                       TextColor="{StaticResource Gray500}" />
+
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="שם המסעדה *" Style="{StaticResource FieldLabel}" />
+                    <Entry Text="{Binding RestaurantName, Mode=TwoWay}"
+                           Placeholder="לדוגמה: פיצה נאפולי"
+                           HeightRequest="45" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="מיקום (עיר / מדינה) *" Style="{StaticResource FieldLabel}" />
+                    <Entry Text="{Binding Location, Mode=TwoWay}"
+                           Placeholder="לדוגמה: תל אביב"
+                           HeightRequest="45" />
+                </VerticalStackLayout>
+
+                <!-- דירוג האוכל (1-10) -->
+                <Border StrokeShape="RoundRectangle 8" Stroke="{StaticResource Gray200}" Padding="12">
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12" VerticalOptions="Center">
+                        <VerticalStackLayout Grid.Column="0" VerticalOptions="Center">
+                            <Label Text="דירוג האוכל (1-10)" FontAttributes="Bold" />
+                            <Label Text="{Binding FoodScore, Converter={StaticResource RatingToGradeConverter}}"
+                                   FontSize="12"
+                                   TextColor="{Binding FoodScore, Converter={StaticResource RatingToGradeConverter}, ConverterParameter='Color'}" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="1"
+                               Text="{Binding FoodScore}"
+                               FontSize="20"
+                               FontAttributes="Bold"
+                               VerticalOptions="Center"
+                               TextColor="{Binding FoodScore, Converter={StaticResource RatingToGradeConverter}, ConverterParameter='Color'}" />
+                        <Stepper Grid.Column="2"
+                                 Minimum="1" Maximum="10" Increment="1"
+                                 Value="{Binding FoodScore, Mode=TwoWay}"
+                                 VerticalOptions="Center" />
+                    </Grid>
+                </Border>
+
+                <!-- דירוג השירות (1-10) -->
+                <Border StrokeShape="RoundRectangle 8" Stroke="{StaticResource Gray200}" Padding="12">
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12" VerticalOptions="Center">
+                        <VerticalStackLayout Grid.Column="0" VerticalOptions="Center">
+                            <Label Text="דירוג השירות (1-10)" FontAttributes="Bold" />
+                            <Label Text="{Binding ServiceScore, Converter={StaticResource RatingToGradeConverter}}"
+                                   FontSize="12"
+                                   TextColor="{Binding ServiceScore, Converter={StaticResource RatingToGradeConverter}, ConverterParameter='Color'}" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="1"
+                               Text="{Binding ServiceScore}"
+                               FontSize="20"
+                               FontAttributes="Bold"
+                               VerticalOptions="Center"
+                               TextColor="{Binding ServiceScore, Converter={StaticResource RatingToGradeConverter}, ConverterParameter='Color'}" />
+                        <Stepper Grid.Column="2"
+                                 Minimum="1" Maximum="10" Increment="1"
+                                 Value="{Binding ServiceScore, Mode=TwoWay}"
+                                 VerticalOptions="Center" />
+                    </Grid>
+                </Border>
+
+                <!-- דירוג המחירים (1-10) -->
+                <Border StrokeShape="RoundRectangle 8" Stroke="{StaticResource Gray200}" Padding="12">
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12" VerticalOptions="Center">
+                        <VerticalStackLayout Grid.Column="0" VerticalOptions="Center">
+                            <Label Text="דירוג המחירים (1 = יקר, 10 = משתלם)" FontAttributes="Bold" />
+                            <Label Text="{Binding PriceScore, Converter={StaticResource RatingToGradeConverter}}"
+                                   FontSize="12"
+                                   TextColor="{Binding PriceScore, Converter={StaticResource RatingToGradeConverter}, ConverterParameter='Color'}" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="1"
+                               Text="{Binding PriceScore}"
+                               FontSize="20"
+                               FontAttributes="Bold"
+                               VerticalOptions="Center"
+                               TextColor="{Binding PriceScore, Converter={StaticResource RatingToGradeConverter}, ConverterParameter='Color'}" />
+                        <Stepper Grid.Column="2"
+                                 Minimum="1" Maximum="10" Increment="1"
+                                 Value="{Binding PriceScore, Mode=TwoWay}"
+                                 VerticalOptions="Center" />
+                    </Grid>
+                </Border>
+
+                <Label Text="{Binding ErrorMessage}"
+                       TextColor="#D32F2F"
+                       FontSize="13"
+                       HorizontalTextAlignment="Center"
+                       IsVisible="{Binding HasError}" />
+
+                <ActivityIndicator IsRunning="{Binding IsLoading}"
+                                   IsVisible="{Binding IsLoading}"
+                                   Color="{StaticResource Primary}"
+                                   HeightRequest="30" />
+
+                <Button Text="הגש דירוג"
+                        Command="{Binding SubmitRatingCommand}"
+                        Style="{StaticResource SuccessButton}" />
+
+                <Button Text="חזרה למסך הבית"
+                        Command="{Binding BackToHomeCommand}"
+                        Style="{StaticResource OutlineButton}" />
+
+            </VerticalStackLayout>
+        </Border>
+    </ScrollView>
+</ContentPage>

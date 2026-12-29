@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ViewModels"
+             x:Class="Views.UpdateProfilePage"
+             x:DataType="vm:UpdateProfileViewModel"
+             Title="{Binding Title}"
+             FlowDirection="RightToLeft">
+
+    <ScrollView Padding="20">
+        <Border Style="{StaticResource CardBorder}"
+                HorizontalOptions="Center"
+                MaximumWidthRequest="440"
+                Padding="25">
+            <VerticalStackLayout Spacing="14">
+
+                <Label Text="עדכון פרופיל וסיסמה"
+                       Style="{StaticResource PageTitleLabel}" />
+
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="שם משתמש" Style="{StaticResource FieldLabel}" />
+                    <Entry Text="{Binding Username, Mode=TwoWay}" HeightRequest="45" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="שם מלא" Style="{StaticResource FieldLabel}" />
+                    <Entry Text="{Binding FullName, Mode=TwoWay}" HeightRequest="45" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="כתובת אימייל" Style="{StaticResource FieldLabel}" />
+                    <Entry Text="{Binding Email, Mode=TwoWay}" Keyboard="Email" HeightRequest="45" />
+                </VerticalStackLayout>
+
+                <BoxView HeightRequest="1" Color="{StaticResource Gray200}" Margin="0,6" />
+
+                <Label Text="שינוי סיסמה (מלאו רק אם ברצונכם לשנות)"
+                       Style="{StaticResource SectionTitleLabel}" />
+
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="סיסמה נוכחית" Style="{StaticResource FieldLabel}" />
+                    <Entry Text="{Binding CurrentPassword, Mode=TwoWay}" IsPassword="True" HeightRequest="45" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="סיסמה חדשה" Style="{StaticResource FieldLabel}" />
+                    <Entry Text="{Binding NewPassword, Mode=TwoWay}" IsPassword="True" HeightRequest="45" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="אימות סיסמה חדשה" Style="{StaticResource FieldLabel}" />
+                    <Entry Text="{Binding ConfirmNewPassword, Mode=TwoWay}" IsPassword="True" HeightRequest="45" />
+                </VerticalStackLayout>
+
+                <ActivityIndicator IsRunning="{Binding IsLoading}"
+                                   IsVisible="{Binding IsLoading}"
+                                   HeightRequest="30" />
+
+                <Button Text="שמור שינויים"
+                        Command="{Binding SaveDetailsCommand}"
+                        Style="{StaticResource PrimaryButton}" />
+
+            </VerticalStackLayout>
+        </Border>
+    </ScrollView>
+</ContentPage>
