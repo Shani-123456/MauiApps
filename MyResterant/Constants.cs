@@ -9,7 +9,6 @@ public static class Constants
 {
     
     /// שם קובץ מסד הנתונים המקומי של האפליקציה
-    /// </summary>
     public const string DatabaseFilename = "MyResterant.db3";
 
     /// <summary>
