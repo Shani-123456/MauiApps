@@ -1,5 +1,5 @@
 
--- 1. טבלת משתמשים (Users)
+--  טבלת משתמשים (Users)
 -- שומרת את פרטי המשתמשים, תפקידם (Customer / Admin) וסטטוס חסימה
 CREATE TABLE Users (
     Id INTEGER PRIMARY KEY ,
