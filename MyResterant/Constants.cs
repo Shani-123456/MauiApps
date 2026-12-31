@@ -7,7 +7,7 @@ namespace MyResterant;
 /// </summary>
 public static class Constants
 {
-    /// <summary>
+    
     /// שם קובץ מסד הנתונים המקומי של האפליקציה
     /// </summary>
     public const string DatabaseFilename = "MyResterant.db3";
